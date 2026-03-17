@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Ibnsina | Image & Game Resizer{% endblock %}
+
+{% block content %}
+<div class="app-card">
+    <header class="app-header">
+        <div class="logo-area">
+            <span class="main-emoji">🖼️</span>
+            <div>
+                <h1>Resizer</h1>
+                <p>Formal Resizer & Game Sprite Character Resizer</p>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tool-nav">
+        <button class="nav-btn active" data-tool="resizer">
+            <span class="btn-icon">📏</span> Resizer
+        </button>
+        <button class="nav-btn" data-tool="game_character">
+            <span class="btn-icon">🎮</span> Sprite
+        </button>
+    </nav>
+
+    <div class="upload-zone" id="dropZone">
+        <input type="file" id="fileInput" multiple accept="image/*" hidden>
+        <div class="upload-prompt" >
+            <span class="upload-pulse"></span>
+            <div class="text-content">
+                <strong>Drop images here</strong>
+                <span>or click to browse</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="preview-shelf" id="previewContainer" style="display: none;">
+        <div class="shelf-header">
+            <small>Ready to process:</small>
+            <span id="fileCount" class="badge">0 files</span>
+        </div>
+        <div class="preview-grid" id="previewGrid"></div>
+    </div>
+
+    <div class="control-panel" id="optionsPanel">
+        
+        <div class="settings-grid">
+            <div class="tool-options active" id="resizer-options">
+                <div class="input-row">
+                    <div class="field">
+                        <label>Width</label>
+                        <input type="number" id="resize_width" value="800">
+                    </div>
+                    <div class="field">
+                        <label>Height</label>
+                        <input type="number" id="resize_height" value="600">
+                    </div>
+                </div>
+                <div class="field mt-3">
+                    <label>Fitting Mode</label>
+                    <select id="resizeMode">
+                        <option value="fit">Fit (Contain)</option>
+                        <option value="crop">Crop (Cover)</option>
+                        <option value="stretch">Stretch</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tool-options" id="game_character-options">
+                <div class="input-row">
+                    <div class="field">
+                        <label>Width</label>
+                        <input type="number" id="game_width" value="64">
+                    </div>
+                    <div class="field">
+                        <label>Height</label>
+                        <input type="number" id="game_height" value="64">
+                    </div>
+                </div>
+                <div class="field mt-3">
+                    <label>Body Type</label>
+                    <select id="slimOption">
+                        <option value="normal">Normal</option>
+                        <option value="slim">Slim</option>
+                        <option value="extra_slim">Extra Slim</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="format-options">
+                <div class="field">
+                    <label>Format</label>
+                    <select id="outputFormat">
+                        <option value="png">PNG</option>
+                        <option value="jpg">JPG</option>
+                        <option value="webp">WebP</option>
+                    </select>
+                </div>
+                <button class="action-btn" id="processBtn" disabled>
+                    <span>Process Now</span>
+                    <i class="arrow-icon">→</i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-overlay" id="progressContainer" style="display: none;">
+        <div class="loader-ui">
+            <div class="spinner"></div>
+            <p id="progressText">Optimizing...</p>
+            <div class="mini-bar"><div class="mini-fill" id="progressFill"></div></div>
+        </div>
+    </div>
+
+    <div class="success-card" id="resultContainer" style="display: none;">
+        <div class="success-icon">✨</div>
+        <h3>Done!</h3>
+        <div class="action-row">
+            <a href="#" id="downloadLink" class="dl-btn">Download ZIP</a>
+            <button class="text-link" onclick="resetApp()">Start Over</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

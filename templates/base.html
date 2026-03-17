@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ibnsina | Image & Game Resizer{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(145deg, #f0f5ff 0%, #e6ecfe 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 500;
+            transition: color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            color: #6366f1;
+        }
+
+        main {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(5px);
+            margin-top: auto;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --accent: #10b981;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-head: #1e293b;
+            --text-body: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Base Layout */
+        .app-card {
+            max-width: 650px;
+            margin: 2rem auto;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        /* Compact Header */
+        .app-header {
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .main-emoji { font-size: 2.5rem; }
+
+        .logo-area h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            color: var(--text-head);
+            font-weight: 800;
+        }
+
+        .logo-area p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-body);
+        }
+
+        /* Segmented Tool Nav */
+        .tool-nav {
+            display: flex;
+            background: #f1f5f9;
+            padding: 0.4rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-btn {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 0.6rem;
+            font-weight: 600;
+            color: var(--text-body);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .nav-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        /* Interactive Upload Zone - FIXED */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: linear-gradient(145deg, #fcfdfe, #f8faff);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: linear-gradient(145deg, #f5f7ff, #eef2ff);
+            transform: scale(1.02);
+        }
+
+        .upload-zone.drag-over {
+            border-color: var(--primary);
+            background: #eef2ff;
+            transform: scale(1.02);
+        }
+
+        .upload-prompt {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-pulse {
+            width: 16px;
+            height: 16px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        .text-content strong {
+            display: block;
+            font-size: 1.1rem;
+            color: var(--text-head);
+            margin-bottom: 0.25rem;
+        }
+
+        .text-content span {
+            font-size: 0.9rem;
+            color: var(--text-body);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+
+        /* Preview Grid - FIXED for image sizing */
+        .preview-shelf {
+            margin: 1.5rem 0;
+        }
+
+        .shelf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 0.75rem;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            background: #f8fafc;
+            border-radius: var(--radius);
+        }
+
+        .preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background: #fff;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;  /* FIXED: makes thumbnails uniform */
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: rgb(239, 68, 68);
+            transform: scale(1.1);
+        }
+
+        /* Settings Grid */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 1.5rem;
+            align-items: end;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+        }
+
+        .field label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-body);
+            letter-spacing: 0.05em;
+        }
+
+        .field input, .field select {
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .field input:focus, .field select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .mt-3 { margin-top: 1rem; }
+
+        .tool-options { display: none; }
+        .tool-options.active { display: block; }
+
+        /* Format Options */
+        .format-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        /* Action Button */
+        .action-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .action-btn:hover:not(:disabled) { 
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+        
+        .action-btn:disabled { 
+            opacity: 0.5; 
+            cursor: not-allowed;
+        }
+
+        .arrow-icon {
+            font-size: 1.2rem;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover .arrow-icon {
+            transform: translateX(4px);
+        }
+
+        /* Status & Success */
+        .status-overlay {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+
+        .loader-ui {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e2e8f0;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .mini-bar {
+            width: 200px;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .mini-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .success-card {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(145deg, #f0fdf4, #dcfce7);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius);
+            margin-top: 1.5rem;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .success-card h3 {
+            color: #166534;
+            margin-bottom: 1rem;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dl-btn {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .dl-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .text-link {
+            background: none;
+            border: none;
+            color: var(--text-body);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+
+        .text-link:hover {
+            color: var(--primary);
+        }
+
+        /* Mobile Responsiveness - FIXED */
+@media (max-width: 640px) {
+    .app-card { 
+        margin: 0.5rem; 
+        padding: 1rem; 
+    }
+    
+    .nav-container {
+        padding: 0.75rem 1rem;
+    }
+    
+    .nav-logo {
+        font-size: 1.1rem;
+    }
+    
+    .nav-menu {
+        gap: 1rem;
+    }
+    
+    /* Fix for settings grid on mobile */
+    .settings-grid { 
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    /* Make input rows stack on very small screens */
+    .input-row {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .input-row .field {
+        width: 100%;
+    }
+    
+    /* Ensure format options don't overflow */
+    .format-options {
+        margin-top: 0.5rem;
+    }
+    
+    /* Adjust upload zone padding */
+    .upload-zone {
+        padding: 1.5rem 1rem;
+    }
+    
+    .text-content strong {
+        font-size: 1rem;
+    }
+    
+    .text-content span {
+        font-size: 0.8rem;
+    }
+    
+    /* Better tool nav for mobile */
+    .nav-btn {
+        padding: 0.5rem;
+        font-size: 0.85rem;
+    }
+    
+    .btn-icon {
+        font-size: 1rem;
+    }
+    
+    /* Adjust preview grid */
+    .preview-grid {
+        grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+        max-height: 150px;
+    }
+    
+    /* Better spacing for options */
+    .tool-options.active {
+        padding: 0.5rem 0;
+    }
+    
+    /* Ensure selects don't overflow */
+    .field select, 
+    .field input {
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    /* Adjust action button */
+    .action-btn {
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
+    }
+    
+    /* Success card adjustments */
+    .success-card {
+        padding: 1.5rem;
+    }
+    
+    .action-row {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .dl-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* Extra small devices */
+@media (max-width: 380px) {
+    .app-card {
+        padding: 0.75rem;
+    }
+    
+    .logo-area {
+        gap: 0.5rem;
+    }
+    
+    .main-emoji {
+        font-size: 2rem;
+    }
+    
+    .logo-area h1 {
+        font-size: 1.2rem;
+    }
+    
+    .logo-area p {
+        font-size: 0.7rem;
+    }
+    
+    .preview-grid {
+        grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+        gap: 0.5rem;
+    }
+    
+    .badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+    }
+    
+    .field label {
+        font-size: 0.65rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">🎨 Ibnsina Resizer</a>
+            <ul class="nav-menu">
+                <li><a href="/" class="nav-link">Home</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Ibnsina Resizer. All rights reserved.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
